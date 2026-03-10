@@ -502,6 +502,44 @@ class PDEXClient:
         data = self._get("/copernicus_forecast", params=params)
         return pd.DataFrame(data) if as_frame else data
     
+    
+    def copernicus_fc_dia(
+        self,
+        *,
+        nivel: str,
+        fecha_entrenamiento: str,
+        variable,
+        fh: int,
+        estado: str | None = None,
+        ciudad: str | None = None,
+        as_frame: bool = False,
+    ):
+        """
+        Forecast climático ECMWF diario.
+
+        Parámetros
+        ----------
+        nivel : str
+        fecha_entrenamiento : 'YYYY-MM-DD'
+        variable : str | list[str]
+        fh : int (1..N)
+        estado, ciudad : opcionales
+        """
+
+        params: Dict[str, Any] = {
+            "nivel": nivel,
+            "fecha_entrenamiento": fecha_entrenamiento,
+            "variable": variable,
+            "fh": fh,
+        }
+        if estado:
+            params["estado"] = estado
+        if ciudad:
+            params["ciudad"] = ciudad
+
+        data = self._get("/copernicus_fc_dia", params=params)
+        return pd.DataFrame(data) if as_frame else data
+    
 
     def copernicus_forecast_latam(
         self,
