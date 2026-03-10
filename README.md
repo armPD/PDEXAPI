@@ -124,6 +124,7 @@ Variables nativas de Copernicus y su análogo:
 | `GET`  | `/clima_pasado_futuro`        | **Serie mensual** que concatena pasado y futuro alrededor de `fecha_modelo` hasta `fecha_fin`                                                             | ✅   |
 | `GET`  | `/copernicus_hourly_grib`     | **historia a nivel hora**,se obtiene en su nivel mas desagregado y se procesa directamente de los archivos .grib                                          | ✅   |
 | `GET`  | `/copernicus_historical`      | **historia en diario (D) o mensual (M)**, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada en la temporalidad dada                      | ✅   |
+| `GET`  | `/copernicus_fc_dia`      | **forecast diario**, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada eligiendo hasta fh = 14 días                      | ✅   |
 | `GET`  | `/copernicus_forecast`        | Forecast Copernicus basado en **anomalías** primeros 6 meses son las predichas, después el promedio histórico de las anomalías en su máxima desagregación, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada | ✅   |
 | `GET`  | `/copernicus_historical_latam` | **historia en diario (D) o mensual (M) para LATAM**, al elegir nivel = 'departamento' o 'municipio' se hace la agrupación deseada en la temporalidad dada | ✅   |
 | `GET`  | `/copernicus_forecast_latam`   | Forecast Copernicus basado en **anomalías** para LATAM, primeros 6 meses son las predichas, después el promedio histórico de las anomalías | ✅   |
@@ -386,6 +387,20 @@ fc_df = cli.copernicus_forecast(
             fh = 24,
             velocity=False,  # incluir velocidad de cambio
             anomaly=True,    # incluir anomalías
+            estado = "Jalisco", # si se coloca None en ciudad y estado, la api devuelve todos los estados y ciudades y nacional
+            ciudad = "Zapopan",
+            as_frame=True
+         )
+```
+
+Este endpoint nace de las mismas fuentes de Copernicus pero con acceso directo al servicio del ECMWF para obtener una predicción de clima diario. Mediante un algoritmo de recopilación de pasos, busca en un rango de los primeros 6 días cada tres horas el máximo de temperatura y para 6 a 14 días cada 6 horas dado los servicios propios del ECMWF (mx3 y mx6), después en la agrupación encuentra el máximo forecast por puntos de coordenadas semejante a la extracción del grib de otros servicios de Copernicus.
+
+```python
+fc_dia_df = cli.copernicus_fc_dia(
+            nivel = 'ciudad', # nivel estado o ciudad
+            fecha_entrenamiento = '2026-03-10',
+            variable = "maxtemp_c",
+            fh = 10,
             estado = "Jalisco", # si se coloca None en ciudad y estado, la api devuelve todos los estados y ciudades y nacional
             ciudad = "Zapopan",
             as_frame=True
