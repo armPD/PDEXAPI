@@ -541,6 +541,45 @@ class PDEXClient:
         return pd.DataFrame(data) if as_frame else data
     
 
+    def copernicus_fc_dia_precip(
+        self,
+        *,
+        nivel_geografico: str,
+        nivel_temporal: str,
+        fecha_entrenamiento: str,
+        fh: int,
+        estado: str | None = None,
+        ciudad: str | None = None,
+        as_frame: bool = False,
+    ):
+        """
+        Forecast climático Copernicus-ECMWF-Seasonal diario de precipitacion.
+
+        Parámetros
+        ----------
+        nivel_geografico : str
+        nivel_temporal : str
+        fecha_entrenamiento : 'YYYY-MM-DD'
+        fh : int (1..N)
+        estado, ciudad : opcionales
+        """
+
+        params: Dict[str, Any] = {
+            "nivel_geografico": nivel_geografico,
+            "nivel_temporal": nivel_temporal,
+            "fecha_entrenamiento": fecha_entrenamiento,
+            "fh": fh,
+        }
+        if estado:
+            params["estado"] = estado
+        if ciudad:
+            params["ciudad"] = ciudad
+
+        data = self._get("/copernicus_fc_dia_precip", params=params)
+        return pd.DataFrame(data) if as_frame else data
+    
+    
+
     def copernicus_forecast_latam(
         self,
         *,
