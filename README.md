@@ -125,6 +125,7 @@ Variables nativas de Copernicus y su análogo:
 | `GET`  | `/copernicus_hourly_grib`     | **historia a nivel hora**,se obtiene en su nivel mas desagregado y se procesa directamente de los archivos .grib                                          | ✅   |
 | `GET`  | `/copernicus_historical`      | **historia en diario (D) o mensual (M)**, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada en la temporalidad dada                      | ✅   |
 | `GET`  | `/copernicus_fc_dia`      | **forecast diario**, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada eligiendo hasta fh = 14 días                      | ✅   |
+| `GET`  | `/copernicus_fc_dia_precip`      | **forecast diario (D) o mensual (M) de precipitacion**, al elegir nivel_geografico = 'estado' o 'ciudad' y el nivel_temporal = 'M' o 'D' (mensual o diario) se hace la agrupación deseada eligiendo hasta fh = 6 meses o fh = 216 días                     | ✅   |
 | `GET`  | `/copernicus_forecast`        | Forecast Copernicus basado en **anomalías** primeros 6 meses son las predichas, después el promedio histórico de las anomalías en su máxima desagregación, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada | ✅   |
 | `GET`  | `/copernicus_historical_latam` | **historia en diario (D) o mensual (M) para LATAM**, al elegir nivel = 'departamento' o 'municipio' se hace la agrupación deseada en la temporalidad dada | ✅   |
 | `GET`  | `/copernicus_forecast_latam`   | Forecast Copernicus basado en **anomalías** para LATAM, primeros 6 meses son las predichas, después el promedio histórico de las anomalías | ✅   |
@@ -401,6 +402,21 @@ fc_dia_df = cli.copernicus_fc_dia(
             fecha_entrenamiento = '2026-03-10',
             variable = "maxtemp_c",
             fh = 10,
+            estado = "Jalisco", # si se coloca None en ciudad y estado, la api devuelve todos los estados y ciudades y nacional
+            ciudad = "Zapopan",
+            as_frame=True
+         )
+```
+
+Este endpoint nace del Seasonal forecast daily and subdaily data on single levels de Copernicus para obtener las predicciones de precipitación total diaria. Al igual que las anomalias, las predicciones de está variable se recopilan mensualmente la primera semana del mes. Y al igual que las anomalias, solo se tiene un horizonte de 6 meses. El dato de lluvia estatal y mensual se obtiene de un promedio de lluvia ponderado por población. De este dataset no se obtiene temperatura maxima y mínima dada la necesidad que se tuvo de obtener predicciones diarias y no mensuales. 
+
+
+```python
+fc_dia_df = cli.copernicus_fc_dia_precip(
+            nivel_geografico = 'ciudad', # nivel estado o ciudad
+            nivel_temporal = 'M', # 'M' mensual o 'D' diario
+            fecha_entrenamiento = '2026-03-01', # Inicio de mes
+            fh = 10, # Días o meses (segun el nivel_temporal definido) desde la fecha entrenamiento
             estado = "Jalisco", # si se coloca None en ciudad y estado, la api devuelve todos los estados y ciudades y nacional
             ciudad = "Zapopan",
             as_frame=True
