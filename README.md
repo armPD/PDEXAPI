@@ -407,13 +407,9 @@ fc_dia_df = cli.copernicus_fc_dia(
             as_frame=True
          )
 ```
-markdown
+
 #### Predicción de precipitación diaria.
-Este endpoint utiliza el dataset [*Seasonal forecast daily and subdaily data on single levels*](https://cds.climate.copernicus.eu/) de Copernicus para obtener predicciones de **precipitación total diaria**.
-
-Al igual que las anomalías, las predicciones de esta variable se recopilan de forma mensual durante la primera semana de cada mes y ofrecen un horizonte máximo de **6 meses**.
-
-El dato de lluvia a nivel estatal y mensual se calcula a partir de un **promedio de lluvia ponderado por población**.
+Este endpoint utiliza el dataset [*Seasonal forecast daily and subdaily data on single levels*](https://cds.climate.copernicus.eu/) de Copernicus para obtener predicciones de **precipitación total diaria**. Al igual que las anomalías, las predicciones de esta variable se recopilan de forma mensual durante la primera semana de cada mes y ofrecen un horizonte máximo de **6 meses**. El dato de lluvia a nivel estatal y nacional se calcula a partir de un **promedio de lluvia ponderado por población**.
 
 > **Nota:** este dataset no incluye temperatura máxima ni mínima, ya que fue seleccionado por su capacidad de entregar predicciones diarias (y no solo mensuales).
 
