@@ -66,6 +66,16 @@ Copernicus =
     "mintemp_c",
     "avgtemp_c",
     "totalprecip_mm",
+    "ssrd_mj_m2", 
+    "ssrd_max_w_m2",                     
+    "toa_mj_m2",  
+    "toa_max_w_m2",
+    "sshf_mj_m2", 
+    "sshf_max_w_m2", 
+    "sshf_min_w_m2",
+    "cloudcover_avg_pct", 
+    "cloudcover_max_pct", 
+    "cloudcover_min_pct",
 ]
 ```
 
@@ -100,8 +110,82 @@ Variables nativas de Copernicus y su análogo:
     "mn2t": "mintemp_c",
     "2t": "avgtemp_c",
     "tp": "totalprecip_mm",
+    "ssrd": "ssrd_mj_m2",
+    "toa": "toa_mj_m2",
+    "sshf": "sshf_mj_m2",
+    "tcc":  "cloudcover_avg_pct",
 }
 ```
+
+## Variables históricas de clima de Copernicus
+
+Variables obtenidas del dataset **ERA5 hourly data on single levels** (`reanalysis-era5-single-levels`) de Copernicus, agregadas de horario a diario y mensual.
+
+- **Mensual:** `totalprecip_mm` es la suma de los valores diarios; el resto de las variables es el promedio de los valores diarios.
+- **Agregados por estado/departamento y nacional:** promedios ponderados por población.
+
+### Temperatura (`2m_temperature`)
+
+| Columna | Unidad | Descripción |
+|---|---|---|
+| `avgtemp_c` | °C | Temperatura promedio del día a 2 m sobre la superficie. |
+| `maxtemp_c` | °C | Temperatura máxima horaria del día. |
+| `mintemp_c` | °C | Temperatura mínima horaria del día. |
+
+### Precipitación (`total_precipitation`)
+
+| Columna | Unidad | Descripción |
+|---|---|---|
+| `totalprecip_mm` | mm | Precipitación total acumulada en el día (lluvia + nieve, en equivalente de agua). En la tabla mensual es el total del mes. |
+
+### Radiación solar en superficie (`surface_solar_radiation_downwards`)
+
+Radiación solar (directa + difusa) que llega a la superficie terrestre. La radiación proveniente del Sol es reflejada parcialmente hacia el espacio por las nubes y las partículas presentes en la atmósfera (aerosoles), mientras que otra parte se absorbe. El resto incide sobre la superficie terrestre (lo cual queda representado por esta variable).
+
+| Columna | Unidad | Descripción |
+|---|---|---|
+| `ssrd_mj_m2` | MJ/m² | Energía solar total recibida en el día por metro cuadrado. |
+| `ssrd_max_w_m2` | W/m² | Intensidad de la hora con mayor radiación del día (normalmente cerca del mediodía solar). |
+
+### Radiación solar en el tope de la atmósfera (`toa_incident_solar_radiation`)
+
+Radiación solar que llega al tope de la atmósfera. Solo depende de la posición del Sol (latitud, fecha y hora), no de las nubes. Sirve como referencia: el cociente `ssrd / toa` indica qué fracción de la radiación logra atravesar la atmósfera.
+
+| Columna | Unidad | Descripción |
+|---|---|---|
+| `toa_mj_m2` | MJ/m² | Energía solar total incidente en el día en el tope de la atmósfera. |
+| `toa_max_w_m2` | W/m² | Intensidad de la hora con mayor radiación incidente del día. |
+
+### Flujo de calor sensible en superficie (`surface_sensible_heat_flux`)
+
+Intercambio de calor entre la superficie y el aire por diferencia de temperatura. Se conserva la convención de signos de ECMWF (flujos positivos hacia abajo):
+
+- **Negativo:** la superficie calienta el aire (típico de día, con suelo caliente).
+- **Positivo:** el aire cede calor a la superficie (típico de noche).
+
+| Columna | Unidad | Descripción |
+|---|---|---|
+| `sshf_mj_m2` | MJ/m² | Balance neto de calor sensible del día. Un valor negativo indica que, en el día, la superficie entregó calor a la atmósfera. |
+| `sshf_max_w_m2` | W/m² | Valor horario máximo del día; suele ocurrir de noche (aire calentando la superficie). |
+| `sshf_min_w_m2` | W/m² | Valor horario mínimo del día; corresponde al pico diurno de calentamiento del aire por la superficie. |
+
+### Nubosidad total (`total_cloud_cover`)
+
+Fracción del cielo cubierta por nubes en todos los niveles de la atmósfera.
+
+| Columna | Unidad | Descripción |
+|---|---|---|
+| `cloudcover_avg_pct` | % | Cobertura nubosa promedio del día. |
+| `cloudcover_max_pct` | % | Cobertura nubosa horaria máxima del día. |
+| `cloudcover_min_pct` | % | Cobertura nubosa horaria mínima del día. |
+
+### Unidades
+
+- **MJ/m² (megajoules por metro cuadrado):** energía total acumulada en el día. Se calcula sumando los valores horarios de ERA5 (J/m²) y dividiendo entre 1,000,000.
+- **W/m² (watts por metro cuadrado):** intensidad del flujo. Se calcula dividiendo la energía de una hora (J/m²) entre 3,600 segundos.
+- En las tablas mensuales, las columnas en MJ/m² se leen como **promedio diario del mes** (MJ/m²/día).
+
+
 
 ## Métodos disponibles
 
