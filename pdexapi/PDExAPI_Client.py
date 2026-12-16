@@ -541,15 +541,17 @@ class PDEXClient:
         return pd.DataFrame(data) if as_frame else data
     
 
-    def copernicus_fc_dia_precip(
+    def copernicus_forecast_diario(
         self,
         *,
         nivel_geografico: str,
         nivel_temporal: str,
         fecha_entrenamiento: str,
         fh: int,
+        variable,
         estado: str | None = None,
         ciudad: str | None = None,
+        pais: str | None = None,
         as_frame: bool = False,
     ):
         """
@@ -561,7 +563,9 @@ class PDEXClient:
         nivel_temporal : str
         fecha_entrenamiento : 'YYYY-MM-DD'
         fh : int (1..N)
-        estado, ciudad : opcionales
+        variable : str | list[str]
+        estado, ciudad, pais : opcionales
+        pais : str 
         """
 
         params: Dict[str, Any] = {
@@ -569,13 +573,15 @@ class PDEXClient:
             "nivel_temporal": nivel_temporal,
             "fecha_entrenamiento": fecha_entrenamiento,
             "fh": fh,
+            "variable": variable,
+            "pais": pais,
         }
         if estado:
             params["estado"] = estado
         if ciudad:
             params["ciudad"] = ciudad
 
-        data = self._get("/copernicus_fc_dia_precip", params=params)
+        data = self._get("/copernicus_forecast_diario", params=params)
         return pd.DataFrame(data) if as_frame else data
     
     

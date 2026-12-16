@@ -209,7 +209,7 @@ Fracción del cielo cubierta por nubes en todos los niveles de la atmósfera.
 | `GET`  | `/copernicus_hourly_grib`     | **historia a nivel hora**,se obtiene en su nivel mas desagregado y se procesa directamente de los archivos .grib                                          | ✅   |
 | `GET`  | `/copernicus_historical`      | **historia en diario (D) o mensual (M)**, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada en la temporalidad dada                      | ✅   |
 | `GET`  | `/copernicus_fc_dia`      | **forecast diario**, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada eligiendo hasta fh = 14 días                      | ✅   |
-| `GET`  | `/copernicus_fc_dia_precip`      | **forecast diario (D) o mensual (M) de precipitacion**, al elegir nivel_geografico = 'estado' o 'ciudad' y el nivel_temporal = 'M' o 'D' (mensual o diario) se hace la agrupación deseada eligiendo hasta fh = 6 meses o fh = 216 días                     | ✅   |
+| `GET`  | `/copernicus_forecast_diario`      | **forecast estacional en diario (D) o mensual (M)**, al elegir nivel_geografico = 'estado' o 'ciudad' y nivel_temporal = 'D' o 'M' se hace la agrupación deseada eligiendo hasta fh = 216 días o fh = 7 meses (Para México y Colombia; en mensual la precipitación se suma y el resto de las variables se promedia) | ✅   |
 | `GET`  | `/copernicus_forecast`        | Forecast Copernicus basado en **anomalías** primeros 6 meses son las predichas, después el promedio histórico de las anomalías en su máxima desagregación, al elegir nivel = 'estado' o 'ciudad' se hace la agrupación deseada | ✅   |
 | `GET`  | `/copernicus_historical_latam` | **historia en diario (D) o mensual (M) para LATAM**, al elegir nivel = 'departamento' o 'municipio' se hace la agrupación deseada en la temporalidad dada | ✅   |
 | `GET`  | `/copernicus_forecast_latam`   | Forecast Copernicus basado en **anomalías** para LATAM, primeros 6 meses son las predichas, después el promedio histórico de las anomalías | ✅   |
@@ -492,18 +492,20 @@ fc_dia_df = cli.copernicus_fc_dia(
          )
 ```
 
-#### Predicción de precipitación diaria.
-Este endpoint utiliza el dataset [*Seasonal forecast daily and subdaily data on single levels*](https://cds.climate.copernicus.eu/) de Copernicus para obtener predicciones de **precipitación total diaria**. Al igual que las anomalías, las predicciones de esta variable se recopilan de forma mensual durante la primera semana de cada mes y ofrecen un horizonte máximo de **6 meses**. El dato de lluvia a nivel estatal y nacional se calcula a partir de un **promedio de lluvia ponderado por población**.
+#### Predicción de actualización mensual con desagregación diaria y mensual.
+Este endpoint usa el dataset [*Seasonal forecast daily and subdaily data on single levels*](https://cds.climate.copernicus.eu/) de Copernicus para obtener predicciones diarias de **temperatura (promedio, máxima y mínima), precipitación total, radiación solar, radiación al tope de la atmósfera, flujo de calor sensible y nubosidad**. Al igual que las anomalías, las predicciones se recopilan cada mes y se cargan entre el día 6 y el 10. El horizonte máximo es de **216 días (≈7 meses)**. Está disponible para **México** (estado / ciudad) y **Colombia** (departamento / municipio). Los datos a nivel estatal y nacional se calculan con un **promedio ponderado por población**.
 
-> **Nota:** este dataset no incluye temperatura máxima ni mínima, ya que fue seleccionado por su capacidad de entregar predicciones diarias (y no solo mensuales).
+Con `nivel_temporal = 'M'` los datos diarios se agregan por mes: la precipitación se **suma** y el resto de las variables se **promedia**.
 
 ```python
-fc_dia_df = cli.copernicus_fc_dia_precip(
-            nivel_geografico = 'ciudad', # nivel estado o ciudad
+fc_dia_df = cli.copernicus_forecast_diario(
+            pais = 'Mexico', # 'Mexico' o 'Colombia'
+            nivel_geografico = 'ciudad', # 'estado' o 'ciudad'
             nivel_temporal = 'M', # 'M' mensual o 'D' diario
-            fecha_entrenamiento = '2026-03-01', # Inicio de mes
-            fh = 10, # Días o meses (segun el nivel_temporal definido) desde la fecha entrenamiento
-            estado = "Jalisco", # si se coloca None en ciudad y estado, la api devuelve todos los estados y ciudades y nacional
+            fecha_entrenamiento = '2026-03-01', # Se usa el ciclo del mes (día 1)
+            fh = 6, # 1–216 días si 'D', 1–7 meses si 'M'
+            variable = ['totalprecip_mm', 'maxtemp_c'], # str, list o None (todas)
+            estado = "Jalisco", # si estado y ciudad son None, la api devuelve todos los estados y ciudades
             ciudad = "Zapopan",
             as_frame=True
          )
